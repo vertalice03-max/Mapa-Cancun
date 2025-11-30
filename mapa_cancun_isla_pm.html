@@ -1,0 +1,311 @@
+<html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Mapa interactivo — Cancún · Isla Mujeres · Puerto Morelos</title>
+  <style>
+    :root{--bg:#0f1724;--card:#ffffff;--muted:#4b5563}
+    body{margin:0;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;background:#f6f7fb;color:#0b1220}
+    .app{display:grid;grid-template-columns:360px 1fr;height:100vh}
+    .sidebar{padding:18px;border-right:1px solid #e6e9ef;background:#fff;overflow:auto}
+    h1{font-size:18px;margin:0 0 8px}
+    p.lead{margin:0 0 12px;color:var(--muted)}
+    .tabs{display:flex;gap:8px;margin:12px 0}
+    .tab{padding:8px 10px;border-radius:8px;background:#f3f4f6;cursor:pointer;font-size:13px}
+    .tab.active{background:#0ea5a4;color:#fff}
+    .content{background:#fff;padding:8px;border-radius:8px;box-shadow:0 1px 0 rgba(11,17,32,0.04)}
+    .map{width:100%;height:100%;position:relative;background:linear-gradient(180deg,#aee5ff 0%, #c9f5ff 40%, #f7fcff 100%);display:flex;align-items:center;justify-content:center}
+    .map-inner{width:92%;height:90%;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.2));border-radius:8px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(2,6,23,0.08)}
+    .marker{position:absolute;transform:translate(-50%,-100%);cursor:pointer}
+    .marker .pin{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(2,6,23,0.2)}
+    .pin.hotel{background:#16a34a}
+    .pin.beach{background:#0284c7}
+    .pin.culture{background:#f97316}
+    .popup{position:absolute;min-width:180px;background:#fff;border-radius:8px;padding:8px;box-shadow:0 6px 18px rgba(2,6,23,0.12);font-size:13px}
+    .controls{position:absolute;left:8px;top:8px;background:rgba(255,255,255,0.9);padding:8px;border-radius:6px;font-size:13px}
+    .layers{display:flex;flex-direction:column;gap:6px}
+    .legend{position:absolute;right:8px;top:8px;background:rgba(255,255,255,0.9);padding:8px;border-radius:6px;font-size:13px}
+    .coords{font-family:monospace;font-size:13px;color:#065f46}
+    .list{margin:8px 0;padding:0;list-style:none}
+    .list li{padding:6px 0;border-bottom:1px dashed #eef2f6;font-size:14px}
+    .footer{font-size:12px;color:#6b7280;margin-top:12px}
+    .btn{display:inline-block;padding:8px 10px;border-radius:8px;background:#0ea5a4;color:#fff;text-decoration:none;font-size:13px}
+    @media(max-width:900px){.app{grid-template-columns:1fr} .sidebar{height:34vh;overflow:auto}}
+  </style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" async=""></script></head>
+<body class="">
+  <div class="app">
+    <aside class="sidebar">
+      <h1>Área turística: Cancún · Isla Mujeres · Puerto Morelos</h1>
+      <p class="lead">Zona: Caribe Mexicano — Quintana Roo</p>
+
+      <div class="tabs">
+        <div class="tab" data-tab="ubicacion">Ubicación</div>
+        <div class="tab" data-tab="recursos">Recursos</div>
+        <div class="tab" data-tab="miossec">Modelo Miossec</div>
+        <div class="tab active" data-tab="porqué">¿Por qué área turística?</div>
+      </div>
+
+      <div id="panel-ubicacion" class="content panel" style="display: none;">
+        <h3>Ubicación exacta</h3>
+        <p><strong>País:</strong> México · <strong>Estado:</strong> Quintana Roo · <strong>Zona:</strong> Caribe Mexicano</p>
+        <h4>Municipios</h4>
+        <ul class="list">
+          <li><strong>Benito Juárez</strong> — Cancún y Zona Hotelera</li>
+          <li><strong>Isla Mujeres</strong> — Isla Mujeres y Costa Mujeres</li>
+          <li><strong>Puerto Morelos</strong> — Cabecera y franja costera</li>
+        </ul>
+        <h4>Coordenadas de referencia</h4>
+        <p class="coords">Cancún (Centro): 21.1619° N, -86.8515° O</p>
+        <p class="coords">Isla Mujeres: 21.2329° N, -86.7310° O</p>
+        <p class="coords">Puerto Morelos: 20.8400° N, -86.8750° O</p>
+        <h4>Límites aproximados</h4>
+        <ul class="list">
+          <li>Norte: Costa Mujeres / Isla Blanca</li>
+          <li>Sur: Punta Maroma (entorno Puerto Morelos)</li>
+          <li>Este: Mar Caribe y barrera arrecifal</li>
+          <li>Oeste: Selva baja y Carretera Federal 307</li>
+        </ul>
+        <div class="footer">Accesibilidad: Aeropuerto (CUN), Carretera 307, ferries y marinas.</div>
+      </div>
+
+      <div id="panel-recursos" class="content panel" style="display: none;">
+        <h3>Recursos turísticos (resumen)</h3>
+        <h4>Atractivos naturales</h4>
+        <ul class="list">
+          <li>Playas de arena blanca y mar turquesa (Playa Delfines, Playa Norte, etc.)</li>
+          <li>Arrecife Mesoamericano — buceo y snorkel</li>
+          <li>MUSA (Museo Subacuático de Arte)</li>
+          <li>Laguna Nichupté y manglares</li>
+        </ul>
+        <h4>Atractivos culturales</h4>
+        <ul class="list">
+          <li>Zonas arqueológicas: El Rey, San Miguelito, El Meco</li>
+          <li>Museo Maya de Cancún</li>
+          <li>Tradición pesquera y gastronomía local</li>
+        </ul>
+        <h4>Planta turística</h4>
+        <ul class="list">
+          <li>Hoteles (3–5★), resorts todo incluido, hostales y hoteles boutique</li>
+          <li>Restaurantes, marinas, agencias, centros de buceo y parques</li>
+          <li>Infraestructura: aeropuerto, hospitales, carreteras, ferries</li>
+        </ul>
+      </div>
+
+      <div id="panel-miossec" class="content panel" style="display: none;">
+        <h3>Modelo funcional — Miossec (fases)</h3>
+        <ol>
+          <li><strong>Fase I</strong> — Pre-turística: pueblos pesqueros (1950–60)</li>
+          <li><strong>Fase II</strong> — Iniciación: Cancún CIP (finales 1960–1970)</li>
+          <li><strong>Fase III</strong> — Desarrollo: expansión y consolidación (1980–1990)</li>
+          <li><strong>Fase IV</strong> — Consolidación y madurez (2000–actualidad)</li>
+        </ol>
+        <p class="footer">El área se considera actualmente en <strong>Fase IV</strong>: sistema maduro y diversificado.</p>
+      </div>
+
+      <div id="panel-porqué" class="content panel" style="display: block;">
+        <h3>¿Por qué se considera Área Turística?</h3>
+        <ul class="list">
+          <li>Varios centros turísticos próximos (&lt;40 km)</li>
+          <li>Conectividad por carretera, ferry y aeropuerto</li>
+          <li>Homogeneidad del producto: sol y playa + arrecifes</li>
+          <li>Complementariedad: Cancún (urbano), Isla Mujeres (insular), Puerto Morelos (pueblo costero)</li>
+          <li>Imagen y promoción unificadas: "Caribe Mexicano"</li>
+        </ul>
+        <a class="btn" id="btn-export">Exportar HTML</a>
+      </div>
+
+    </aside>
+
+    <main>
+      <div id="map" class="map">
+        <div class="map-inner" id="mapInner"><div id="leafletMap" style="width: 100%; height: 100%; position: relative; outline-style: none;" class="leaflet-container leaflet-touch leaflet-fade-anim leaflet-grab leaflet-touch-drag leaflet-touch-zoom" tabindex="0"><div class="leaflet-pane leaflet-map-pane" style="transform: translate3d(628.329px, 1240.24px, 0px);"><div class="leaflet-pane leaflet-tile-pane"><div class="leaflet-layer " style="z-index: 1; opacity: 1;"><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 18; transform: translate3d(-143px, -663px, 0px) scale(0.5);"></div><div class="leaflet-tile-container leaflet-zoom-animated" style="z-index: 19; transform: translate3d(-95px, -442px, 0px) scale(1);"><img alt="" src="https://a.tile.openstreetmap.org/11/530/901.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-216px, -461px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/11/531/901.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(40px, -461px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/11/530/900.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-216px, -717px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/11/531/900.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(40px, -717px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/11/530/902.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-216px, -205px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/11/531/902.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(40px, -205px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/11/529/901.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-472px, -461px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/11/532/901.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(296px, -461px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/11/529/900.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-472px, -717px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/11/532/900.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(296px, -717px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/11/529/902.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-472px, -205px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/11/532/902.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(296px, -205px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/11/530/899.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-216px, -973px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/11/531/899.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(40px, -973px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/11/529/899.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-472px, -973px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/11/532/899.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(296px, -973px, 0px); opacity: 1;"><img alt="" src="https://a.tile.openstreetmap.org/11/528/900.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-728px, -717px, 0px); opacity: 1;"><img alt="" src="https://c.tile.openstreetmap.org/11/528/899.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-728px, -973px, 0px); opacity: 1;"><img alt="" src="https://b.tile.openstreetmap.org/11/528/901.png" class="leaflet-tile leaflet-tile-loaded" style="width: 256px; height: 256px; transform: translate3d(-728px, -461px, 0px); opacity: 1;"></div></div></div><div class="leaflet-pane leaflet-overlay-pane"></div><div class="leaflet-pane leaflet-shadow-pane"></div><div class="leaflet-pane leaflet-marker-pane"><div class="leaflet-marker-icon custom-pin beach leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-158px, -1071px, 0px); z-index: -1071;"><div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin beach leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-368px, -458px, 0px); z-index: -458;"><div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin beach leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-310px, -930px, 0px); z-index: -930;"><div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin beach leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-292px, -956px, 0px); z-index: -956;"><div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin beach leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-164px, -1030px, 0px); z-index: -1030;"><div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin beach leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-364px, -463px, 0px); z-index: -463;"><div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin hotel leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-334px, -960px, 0px); z-index: -960;"><div style="width:18px;height:18px;border-radius:50%;background:#16a34a;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin hotel leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-368px, -773px, 0px); z-index: -773;"><div style="width:18px;height:18px;border-radius:50%;background:#16a34a;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin culture leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-219px, -908px, 0px); z-index: -908;"><div style="width:18px;height:18px;border-radius:50%;background:#f97316;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin culture leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-179px, -910px, 0px); z-index: -910;"><div style="width:18px;height:18px;border-radius:50%;background:#f97316;border:3px solid #fff"></div></div><div class="leaflet-marker-icon custom-pin culture leaflet-zoom-animated leaflet-interactive" tabindex="0" role="button" style="margin-left: -9px; margin-top: -18px; width: 18px; height: 18px; transform: translate3d(-157px, -1018px, 0px); z-index: -1018;"><div style="width:18px;height:18px;border-radius:50%;background:#f97316;border:3px solid #fff"></div></div></div><div class="leaflet-pane leaflet-tooltip-pane"></div><div class="leaflet-pane leaflet-popup-pane"></div><div class="leaflet-proxy leaflet-zoom-animated" style="transform: translate3d(135826px, 230607px, 0px) scale(1024);"></div></div><div class="leaflet-control-container"><div class="leaflet-top leaflet-left"><div class="leaflet-control-zoom leaflet-bar leaflet-control"><a class="leaflet-control-zoom-in" href="#" title="Zoom in" role="button" aria-label="Zoom in" aria-disabled="false"><span aria-hidden="true">+</span></a><a class="leaflet-control-zoom-out" href="#" title="Zoom out" role="button" aria-label="Zoom out" aria-disabled="false"><span aria-hidden="true">−</span></a></div></div><div class="leaflet-top leaflet-right"><div class="leaflet-control-layers leaflet-control-layers-expanded leaflet-control" aria-haspopup="true"><a class="leaflet-control-layers-toggle" href="#" title="Layers" role="button"></a><section class="leaflet-control-layers-list"><div class="leaflet-control-layers-base"></div><div class="leaflet-control-layers-separator" style="display: none;"></div><div class="leaflet-control-layers-overlays"><label><span><input type="checkbox" class="leaflet-control-layers-selector" checked=""><span> Atractivos naturales</span></span></label><label><span><input type="checkbox" class="leaflet-control-layers-selector"><span> Atractivos culturales</span></span></label><label><span><input type="checkbox" class="leaflet-control-layers-selector" checked=""><span> Infraestructura</span></span></label></div></section></div></div><div class="leaflet-bottom leaflet-left"></div><div class="leaflet-bottom leaflet-right"><div class="leaflet-control-attribution leaflet-control"><a href="https://leafletjs.com" title="A JavaScript library for interactive maps"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="12" height="8" viewBox="0 0 12 8" class="leaflet-attribution-flag"><path fill="#4C7BE1" d="M0 0h12v4H0z"></path><path fill="#FFD500" d="M0 4h12v3H0z"></path><path fill="#E0BC00" d="M0 7h12v1H0z"></path></svg> Leaflet</a> <span aria-hidden="true">|</span> Mapa base: OpenStreetMap</div></div></div></div></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Data: puntos con lat/lon y tipo
+    const points = [
+      {id:'cancun', name:'Cancún (Centro)', lat:21.1619, lon:-86.8515, type:'infraestructura', desc:'Zona Hotelera, centros comerciales, vida nocturna.'},
+      {id:'islm', name:'Isla Mujeres', lat:21.2329, lon:-86.7310, type:'naturales', desc:'Playa Norte: playa icónica y ambiente insular.'},
+      {id:'pm', name:'Puerto Morelos', lat:20.84, lon:-86.8750, type:'naturales', desc:'Pueblo costero y acceso al arrecife.'},
+      {id:'playaD', name:'Playa Delfines', lat:21.1430, lon:-86.8350, type:'naturales', desc:'Playa en Cancún.'},
+      {id:'playaT', name:'Playa Tortugas', lat:21.1595, lon:-86.8230, type:'naturales', desc:'Playa en Cancún.'},
+      {id:'musa', name:'MUSA — Museo Subacuático', lat:21.2070, lon:-86.7350, type:'naturales', desc:'Esculturas submarinas entre Cancún e Isla Mujeres.'},
+      {id:'arrecifePM', name:'Arrecife Puerto Morelos', lat:20.8432, lon:-86.8720, type:'naturales', desc:'Parque Nacional Arrecife de Puerto Morelos.'},
+      {id:'museoMaya', name:'Museo Maya de Cancún', lat:21.1290, lon:-86.7730, type:'culturales', desc:'Museo que exhibe piezas mayas.'},
+      {id:'elRey', name:'Zona arqueológica El Rey', lat:21.1300, lon:-86.7450, type:'culturales', desc:'Sitio arqueológico en la Zona Hotelera.'},
+      {id:'elMeco', name:'El Meco', lat:21.1990, lon:-86.7300, type:'culturales', desc:'Zona arqueológica al norte de Cancún.'},
+      {id:'cancunAirport', name:'Aeropuerto CUN', lat:21.0425, lon:-86.8748, type:'infraestructura', desc:'Aeropuerto Internacional de Cancún.'}
+    ];
+
+    // Bounding box for conversion lat/lon -> percentage positions
+    const lats = points.map(p=>p.lat);
+    const lons = points.map(p=>p.lon);
+    const latMin = Math.min(...lats), latMax = Math.max(...lats);
+    const lonMin = Math.min(...lons), lonMax = Math.max(...lons);
+
+    // Utility: convert lat/lon to x,y in percent relative to bbox (simple equirectangular approx)
+    function latLonToPercent(lat, lon){
+      // y: latMax -> top (0%), latMin -> bottom (100%)
+      const y = (latMax - lat) / (latMax - latMin || 1);
+      const x = (lon - lonMin) / (lonMax - lonMin || 1);
+      return {x: x*100, y: y*100};
+    }
+
+    // Fallback: render markers as absolute positioned elements inside #mapInner
+    function renderFallback(){
+      const container = document.getElementById('mapInner');
+      // Clear any existing fallback markers/popups
+      Array.from(container.querySelectorAll('.marker, .popup')).forEach(el=>el.remove());
+
+      points.forEach(p=>{
+        const pos = latLonToPercent(p.lat, p.lon);
+        const el = document.createElement('div');
+        el.className = 'marker';
+        el.dataset.id = p.id;
+        el.dataset.type = p.type;
+        el.style.left = pos.x+'%';
+        el.style.top = pos.y+'%';
+        // marker pin
+        const pin = document.createElement('div'); pin.className = 'pin '+(p.type==='naturales'?'beach':p.type==='culturales'?'culture':'hotel');
+        pin.title = p.name;
+        el.appendChild(pin);
+        // click handler: show popup
+        el.addEventListener('click', (ev)=>{
+          ev.stopPropagation();
+          // close others
+          Array.from(container.querySelectorAll('.popup')).forEach(x=>x.remove());
+          const popup = document.createElement('div');
+          popup.className = 'popup';
+          const rect = el.getBoundingClientRect();
+          popup.style.left = pos.x+'%';
+          popup.style.top = (pos.y - 6)+'%';
+          popup.innerHTML = '<strong>'+p.name+'</strong><div style="margin-top:6px">'+p.desc+'</div>';
+          container.appendChild(popup);
+        });
+        container.appendChild(el);
+      });
+
+      // click outside to close popups
+      container.addEventListener('click', ()=>{ Array.from(container.querySelectorAll('.popup')).forEach(x=>x.remove()); });
+
+      // Layer toggles
+      document.querySelectorAll('input[data-layer]').forEach(inp=>{
+        inp.addEventListener('change', ()=>{
+          const layer = inp.dataset.layer;
+          const checked = inp.checked;
+          Array.from(container.querySelectorAll('.marker')).forEach(m=>{
+            if(m.dataset.type===layer) m.style.display = checked? 'block' : 'none';
+          });
+        });
+      });
+    }
+
+    // Try to load Leaflet; if available and loads, initialize classic map; otherwise use fallback
+    function tryLeafletThenFallback(){
+      // Attempt to use global L if already available
+      if(window.L){
+        initLeaflet(window.L);
+        return;
+      }
+
+      // Try to dynamically load Leaflet (best-effort). If it fails (e.g., blocked), after timeout use fallback.
+      const cssUrl = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+      const jsUrl = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+
+      let cssLoaded = false, jsLoaded = false, failed = false;
+
+      function onReady(){
+        if(failed) return;
+        if(window.L){ initLeaflet(window.L); }
+        else { renderFallback(); }
+      }
+
+      // Load CSS
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = cssUrl;
+      link.onload = ()=>{ cssLoaded = true; };
+      link.onerror = ()=>{ console.warn('No se pudo cargar Leaflet CSS desde CDN.'); };
+      document.head.appendChild(link);
+
+      // Load JS
+      const script = document.createElement('script');
+      script.src = jsUrl;
+      script.async = true;
+      script.onload = ()=>{ jsLoaded = true; console.log('Leaflet cargado dinámicamente.'); onReady(); };
+      script.onerror = ()=>{ failed = true; console.warn('No se pudo cargar Leaflet JS desde CDN. Usando mapa de respaldo.'); renderFallback(); };
+      document.head.appendChild(script);
+
+      // safety timeout: if neither loads in 2.5s, fallback
+      setTimeout(()=>{
+        if(window.L){ initLeaflet(window.L); }
+        else { renderFallback(); }
+      }, 2500);
+    }
+
+    // Initialize Leaflet map if available
+    function initLeaflet(L){
+      try{
+        const mapContainer = document.getElementById('mapInner');
+        // Clean any fallback content
+        mapContainer.innerHTML = '<div id="leafletMap" style="width:100%;height:100%;"></div>';
+        const leafletMap = L.map('leafletMap').setView([21.05, -86.82], 10);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'Mapa base: OpenStreetMap'}).addTo(leafletMap);
+
+        const icons = {
+          hotel: L.divIcon({className:'custom-pin hotel', html:'<div style="width:18px;height:18px;border-radius:50%;background:#16a34a;border:3px solid #fff"></div>', iconSize:[18,18], iconAnchor:[9,18]}),
+          beach: L.divIcon({className:'custom-pin beach', html:'<div style="width:18px;height:18px;border-radius:50%;background:#0284c7;border:3px solid #fff"></div>', iconSize:[18,18], iconAnchor:[9,18]}),
+          culture: L.divIcon({className:'custom-pin culture', html:'<div style="width:18px;height:18px;border-radius:50%;background:#f97316;border:3px solid #fff"></div>', iconSize:[18,18], iconAnchor:[9,18]})
+        };
+
+        const layerGroups = {naturales:L.layerGroup(), culturales:L.layerGroup(), infraestructura:L.layerGroup()};
+        points.forEach(p=>{
+          const mk = L.marker([p.lat,p.lon], {icon: p.type==='naturales'?icons.beach: p.type==='culturales'?icons.culture:icons.hotel}).bindPopup('<strong>'+p.name+'</strong><div style="margin-top:6px">'+p.desc+'</div>');
+          layerGroups[p.type].addLayer(mk);
+        });
+        layerGroups.naturales.addTo(leafletMap);
+        layerGroups.infraestructura.addTo(leafletMap);
+
+        L.control.layers(null, { 'Atractivos naturales':layerGroups.naturales, 'Atractivos culturales':layerGroups.culturales, 'Infraestructura':layerGroups.infraestructura }, {collapsed:false}).addTo(leafletMap);
+
+        // wire UI checkboxes to Leaflet layers
+        document.querySelectorAll('input[data-layer]').forEach(inp=>{
+          inp.addEventListener('change', ()=>{
+            const layer = inp.dataset.layer;
+            const checked = inp.checked;
+            if(checked) leafletMap.addLayer(layerGroups[layer]); else leafletMap.removeLayer(layerGroups[layer]);
+          });
+        });
+
+      }catch(e){
+        console.error('Error inicializando Leaflet:', e);
+        renderFallback();
+      }
+    }
+
+    // Tab interactions for sidebar
+    document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', e=>{
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      e.target.classList.add('active');
+      const key = e.target.dataset.tab;
+      document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
+      const panel = document.getElementById('panel-'+key);
+      if(panel) panel.style.display='block';
+    }));
+
+    // Export button
+    const btnExport = document.getElementById('btn-export');
+    if(btnExport) btnExport.addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'mapa_cancun_isla_pm.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Start: try Leaflet then fallback
+    tryLeafletThenFallback();
+  </script>
+
+
+</body></html>
